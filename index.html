@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WoW Forever Paladin talent calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe6d3,#14110d);--pan:light-dark(#e3d6bb,#1f1a14);--ln:light-dark(#c4b08a,#3a3025);--ink:light-dark(#231a10,#efe4cf);--mut:light-dark(#6b5a42,#a8987d);--gold:light-dark(#9a6b08,#e6b84a);--holy:light-dark(#9a6b08,#e2b33c);--prot:light-dark(#2d5f97,#78aee6);--ret:light-dark(#a8281c,#e2584a);--node:light-dark(#f7f0e2,#2a231b);--cut:light-dark(#a8281c,#ff6b5a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.05}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Marcellus,Georgia,serif;overflow-x:clip}
+h1,h2{font-family:Marcellus,Georgia,serif;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{max-width:1240px;margin:0 auto;padding:0 16px 24px}
@@ -36,17 +36,14 @@ body.rw .bar{border-color:var(--cut)}
 <header>
 <div>
 <h1>Paladin talent calculator</h1>
-<p>WoW Forever trees with your rework applied (gold dot = reworked talent). Pick <b>Crusader</b> or <b>Cleric</b> (Holy Paladins; unlocked by a class quest, then free to swap at the trainer); some talents change with it, and talents tied to the other specialization lock and refund. Spend up to 51 points. Switch to <b>Rework</b> to cut talents.</p>
+<p>WoW Forever trees with your rework applied (gold dot = reworked talent). Pick Crusader or Cleric (Holy Paladins; unlocked by a class quest, then free to swap at the trainer); some talents change with it, and talents tied to the other specialization lock and refund.</p>
 </div>
 </header>
 <div class="bar">
 <div class="stat"><span>Build</span><b id="sBuild">0/0/0</b></div>
 <div class="stat"><span>Points left</span><b id="sLeft">51</b></div>
-<div class="stat"><span>Level</span><b id="sLvl">—</b></div>
-<div class="stat" style="border:0"><span>Cut</span><b id="sCut">0</b></div>
-<div class="seg" role="group" aria-label="Trainer specialization" title="Free toggle at the Paladin trainer"><button id="sC" aria-pressed="true">Crusader</button><button id="sL" aria-pressed="false">Cleric</button></div>
-<div class="seg" role="group" aria-label="Mode" style="margin-left:0"><button id="mB" aria-pressed="true">Build</button><button id="mR" aria-pressed="false">Rework</button></div>
-<button class="btn" id="bReset">Reset points</button>
+<div class="stat" style="border:0"><span>Level</span><b id="sLvl">—</b></div>
+<button class="btn" id="bReset" style="margin-left:auto">Reset points</button>
 <button class="btn" id="bCopy">Copy code</button>
 <button class="btn" id="bLoad">Load code</button>
 </div>
@@ -64,7 +61,7 @@ body.rw .bar{border-color:var(--cut)}
 .ar.h::before{top:24px;height:4px;left:32px;right:32px}
 .ar.on::before{background:var(--tc)}
 .t{z-index:1;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-.ic{width:52px;height:52px;border-radius:9px;background:var(--node);border:2px solid var(--ln);display:grid;place-items:center;font:700 17px Cinzel,serif;color:var(--mut);position:relative;transition:transform .1s}
+.ic{width:52px;height:52px;border-radius:9px;background:var(--node);border:2px solid var(--ln);display:grid;place-items:center;font:700 17px Marcellus,serif;color:var(--mut);position:relative;transition:transform .1s}
 .t.gold .ic{border-radius:50%}
 .t.cap .ic{border-width:3px;border-style:double}
 .t.ok .ic{border-color:var(--tc);color:var(--ink)}
@@ -72,7 +69,7 @@ body.rw .bar{border-color:var(--cut)}
 .t.max .ic{background:var(--tc);border-color:var(--tc);color:var(--bg)}
 .t.lock{opacity:.45}
 .t:hover .ic{transform:translateY(-2px)}
-.rk{position:absolute;right:-8px;bottom:-8px;font:700 13px "Alegreya Sans";background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:0 4px;color:var(--ink)}
+.rk{position:absolute;right:-8px;bottom:-8px;font:700 13px Marcellus;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:0 4px;color:var(--ink)}
 .t.max .rk{border-color:var(--tc)}
 .nm{font-size:13px;line-height:1.15;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .t.ok .nm,.t.part .nm,.t.max .nm{color:var(--ink)}
@@ -84,8 +81,14 @@ body.rw .bar{border-color:var(--cut)}
 <section class="trees" id="trees"></section>
 
 <style>
-.det{position:sticky;bottom:0;z-index:5;margin-top:16px;background:var(--pan);border:1px solid var(--ln);border-left:4px solid var(--tc,var(--gold));border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;box-shadow:0 -6px 20px rgb(0 0 0/.25)}
-.det h3{margin:0;font:700 19px Cinzel,serif;color:var(--tc,var(--gold))}
+.det{position:sticky;bottom:8px;z-index:5;margin-top:16px;display:flex;gap:10px;align-items:flex-end;justify-content:center}
+.det .wt{flex:1;max-width:560px}
+.wt{background:rgb(6 8 22/.96);border:1px solid #8d929c;border-radius:5px;box-shadow:0 0 0 1px #000,0 6px 18px rgb(0 0 0/.5);padding:8px 11px;color:#fff;font:14px/1.38 Marcellus,Georgia,serif}
+.wt .tn{font-size:16px;margin-bottom:1px}.wt .tw{color:#fff}.wt .tr{color:#ff3b3b}.wt .td{color:#ffd100;margin-top:5px}.wt .tg{color:#9d9d9d}.wt .tgr{color:#3ce63c;margin-top:4px}
+.wt .td+.tg,.wt .td+.tgr{margin-top:5px}
+.wt .trw{color:#9ec5ff;font-size:13px;border-top:1px solid #2c3346;margin-top:7px;padding-top:6px}
+#tip{position:fixed;z-index:20;pointer-events:none;display:none;width:max-content;max-width:min(340px,calc(100vw - 16px))}
+.det h3{margin:0;font:700 19px Marcellus,serif;color:var(--tc,var(--gold))}
 .det p{margin:2px 0 0}.det .meta{font-size:14px;color:var(--mut)}
 .t.rwk .ic::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
 .det .rwt{color:var(--gold)}
@@ -94,9 +97,11 @@ body.rw .bar{border-color:var(--cut)}
 .ctl button{min-width:44px;min-height:44px;border:1px solid var(--ln);background:var(--node);border-radius:8px;font-weight:700}
 .ctl button:disabled{opacity:.35;cursor:default}
 .ctl .cutb{padding:0 12px;color:var(--cut);border-color:var(--cut)}
-@media(max-width:600px){.det{grid-template-columns:1fr}}
+@media(max-width:600px){.det{flex-direction:column;align-items:stretch}.det .wt{max-width:none}}
+@media(hover:hover) and (pointer:fine){.det{display:none}}
 </style>
-<section class="det" id="det" aria-live="polite"><div><h3>Hover or tap a talent</h3><p class="meta">Click to add a point, right-click or Shift-click to remove one. In Rework mode, click a talent to cut it or bring it back.</p></div></section>
+<section class="det" id="det" aria-live="polite"><div class="wt"><div class="tn">Tap a talent</div><div class="td">Tap to add a point, or use − and + to adjust.</div></div></section>
+<div class="wt" id="tip" role="tooltip"></div>
 
 <style>
 .cuts{margin-top:16px;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:14px}
@@ -111,7 +116,6 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 dialog textarea{width:100%;font:14px/1.4 ui-monospace,monospace;background:var(--node);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:8px;min-height:90px}
 dialog .row{display:flex;gap:8px;justify-content:end;margin-top:10px}
 </style>
-<section class="cuts" id="cuts"></section>
 <section class="cuts"><h2 style="color:var(--gold)">Specialization spell changes</h2><p class="sum" style="margin:0 0 10px">Spellbook changes from the trainer toggle. Damage, healing and threat stay the same in both. Only range and delivery change.</p><div class="scroll"><table id="spt"></table></div></section>
 <style>#spt{width:100%;border-collapse:collapse}#spt th,#spt td{text-align:left;padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}#spt th{font-size:14px;color:var(--mut)}#spt td.on{color:var(--ink);font-weight:500}#spt td.off{color:var(--mut)}</style>
 <dialog id="dlg"><h2 id="dT" style="font-size:20px;margin-bottom:8px"></h2><p id="dP" style="margin:0 0 8px;color:var(--mut)"></p><textarea id="dX" spellcheck="false"></textarea><div class="row"><button class="btn" id="dC">Close</button><button class="btn" id="dOk">Load</button></div></dialog>
@@ -177,7 +181,7 @@ const D=[
 const T=D.map((d,i)=>({i,tr:d[0],n:d[1],m:d[2],r:d[3],c:d[4],e:d[5],pre:d[6]?D.findIndex(x=>x[1]===d[6]):-1,f:d[7]||'',sp:d[8]||'',rw:d[9]||'',v:d[10]||null}));
 const SP={C:'Crusader',L:'Cleric'};
 const SPL=[['Judgement / Atonement','Judgement: melee range. Releases your active Seal and applies its debuff to the target (unchanged from the game).','Judgement becomes Atonement: 30 yards. Releases your active Seal and applies the same Seal debuff, with the same effect as a Crusader\'s Judgement, at range.'],['Seals','Your melee hits trigger your active Seal. Procs scale with weapon speed: slower weapons give bigger, less frequent procs, so Crusaders favor slow weapons.','No melee needed. While your Atonement is on the target and you are within 30 yards, your active Seal triggers every 1.5 sec, each with the strength of a 1.8-speed weapon hit.'],['Holy Strike','Melee attack (unchanged from the game).','Ranged attack, 30 yards. Same damage, threat and cooldown as the melee version.']];let spec='C';
-const N=T.length;let rk=new Array(N).fill(0),cut=new Array(N).fill(false),mode='B',sel=-1;
+const N=T.length;let rk=new Array(N).fill(0),cut=new Array(N).fill(false),mode='B',sel=-1,hov=-1;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ini=n=>n.split(/[\s-]+/).filter(w=>!/^(of|the)$/i.test(w)).map(w=>w[0]).join('').slice(0,3);
@@ -192,7 +196,7 @@ const canSub=x=>{if(!rk[x.i])return false;rk[x.i]--;const ok=valid();rk[x.i]++;r
 function clean(){let ch=true;while(ch){ch=false;for(const x of [...T].sort((a,b)=>a.r-b.r))if(rk[x.i]&&!req(x)){rk[x.i]=0;ch=true}}}
 function save(){try{localStorage.setItem('palcalc',code())}catch(e){}}
 function code(){return rk.join('')+'.'+cut.map(b=>b?1:0).join('')+'.'+spec}
-function load(s){let [a,b,c]=String(s).trim().split('.');if(a&&a.length===51&&c===undefined){a=a.slice(0,9)+a.slice(10)+'0';if(b&&b.length===51)b=b.slice(0,9)+b.slice(10)+'0'}else if(a&&a.length===50){a+='0';if(b&&b.length===50)b+='0'}spec=c==='L'?'L':'C';setSpecUI();if(!a||a.length!==N||!/^\d+$/.test(a))return false;rk=[...a].map((v,i)=>Math.min(+v,T[i].m));cut=b&&b.length===N?[...b].map(v=>v==='1'):new Array(N).fill(false);clean();if(total()>51)rk.fill(0);return true}
+function load(s){let [a,b,c]=String(s).trim().split('.');if(a&&a.length===51&&c===undefined){a=a.slice(0,9)+a.slice(10)+'0';if(b&&b.length===51)b=b.slice(0,9)+b.slice(10)+'0'}else if(a&&a.length===50){a+='0';if(b&&b.length===50)b+='0'}spec=c==='L'?'L':'C';setSpecUI();if(!a||a.length!==N||!/^\d+$/.test(a))return false;rk=[...a].map((v,i)=>Math.min(+v,T[i].m));cut=new Array(N).fill(false);clean();if(total()>51)rk.fill(0);return true}
 
 function build(){
  $('trees').innerHTML=TREES.map((tr,ti)=>{
@@ -210,22 +214,33 @@ function render(){
   el.classList.toggle('sel',x.i===sel);el.querySelector('.rk').textContent=`${r}/${x.m}`});
  document.querySelectorAll('.ar').forEach(a=>{const x=T[+a.dataset.a];a.classList.toggle('on',preOk(x)&&!cut[x.i])});
  TREES.forEach((t,ti)=>{const avail=T.filter(x=>x.tr===ti&&!cut[x.i]).reduce((a,x)=>a+x.m,0);$('tp'+ti).textContent=`${tp(ti)} pts · ${avail} available`});
- const tot=total();$('sBuild').textContent=[0,1,2].map(tp).join('/');$('sLeft').textContent=51-tot;$('sLvl').textContent=tot?tot+9:'—';$('sCut').textContent=cut.filter(Boolean).length;
- const cs=T.filter(x=>cut[x.i]);
- $('cuts').innerHTML=`<h2>Cut from the trees</h2>`+(cs.length?`<ul>${cs.map(x=>`<li><button data-rs="${x.i}">${esc(x.n)} <small>${TREES[x.tr].k} · row ${x.r+1} · ${x.m} pt${x.m>1?'s':''} · restore</small></button></li>`).join('')}</ul><p class="sum">${cs.reduce((a,x)=>a+x.m,0)} talent points removed from the pool. Capstones: ${T.filter(x=>x.f==='cap').map(x=>esc(x.n)+(cut[x.i]?' (cut)':'')).join(', ')}.</p>`:`<p class="sum" style="margin:0">Nothing cut yet. Switch to Rework and click a talent to cut it. The three capstones (double-ringed, row 7) are Light's Vigil, Shieldsworn and Unsealed Wrath.</p>`);
- $('spt').innerHTML=`<thead><tr><th>Spell</th><th>Crusader${spec==='C'?' (active)':''}</th><th>Cleric${spec==='L'?' (active)':''}</th></tr></thead><tbody>${SPL.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="${spec==='C'?'on':'off'}">${esc(r[1])}</td><td class="${spec==='L'?'on':'off'}">${esc(r[2])}</td></tr>`).join('')}</tbody>`;
- det();save();
+ const tot=total();$('sBuild').textContent=[0,1,2].map(tp).join('/');$('sLeft').textContent=51-tot;$('sLvl').textContent=tot?tot+9:'—';
+ $('spt').innerHTML=`<thead><tr><th>Spell</th><th>Crusader</th><th>Cleric</th></tr></thead><tbody>${SPL.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="on">${esc(r[1])}</td><td class="on">${esc(r[2])}</td></tr>`).join('')}</tbody>`;
+ det();if(hov>=0)showTip();save();
 }
-function det(){
- const el=$('det');if(sel<0)return;const x=T[sel],tc=TREES[x.tr];el.style.setProperty('--tc',tc.c);
- const rq=[x.sp?`Requires ${SP[x.sp]} Specialization`:'',x.r?`Requires ${x.r*5} points in ${tc.k}`:'',x.pre>=0?`Requires ${T[x.pre].n} (${T[x.pre].m}/${T[x.pre].m})`:''].filter(Boolean).join(' · ');
- const tag=(x.f==='cap'?'<span class="tag">Capstone</span>':x.f==='gold'?'<span class="tag">Milestone</span>':'')+(x.rw?'<span class="tag rwt">Reworked</span>':'');
- el.innerHTML=`<div><h3>${esc(x.n)}${tag}</h3><p class="meta">${tc.k} · row ${x.r+1} · rank ${rk[x.i]}/${x.m}${rq?' · '+esc(rq):''}${cut[x.i]?' · <b style="color:var(--cut)">Cut in rework</b>':''}</p><p${x.v?' class="meta"':''}>${x.m>1&&!x.v&&!x.e.includes('(rank')&&!x.e.startsWith('Effect depends')?'<span class="meta">At max rank: </span>':''}${esc(x.e).replace(/\n/g,'<br>')}</p>${x.v?Object.keys(SP).filter(k=>x.v[k]).map(k=>`<p class="${k===spec?'':'meta'}"><b>Requires ${SP[k]} Specialization${k===spec?' (active)':''}:</b> ${esc(x.v[k])}</p>`).join(''):''}${x.rw?`<p class="meta">Rework: ${esc(x.rw)}</p>`:''}</div><div class="ctl"><button id="dm" aria-label="Remove point" ${canSub(x)?'':'disabled'}>−</button><button id="dp" aria-label="Add point" ${canAdd({...x})&&mode==='B'?'':'disabled'}>+</button><button class="cutb" id="dx">${cut[x.i]?'Restore':'Cut'}</button></div>`;
-}
+function tipHTML(x){const r=rk[x.i],tc=TREES[x.tr],L=[];
+ L.push(`<div class="tn">${esc(x.n)}</div><div class="tw">Rank ${r}/${x.m}</div>`);
+ if(x.sp)L.push(`<div class="${x.sp===spec?'tw':'tr'}">Requires ${SP[x.sp]} Specialization</div>`);
+ if(x.r)L.push(`<div class="${below(x.tr,x.r)>=x.r*5?'tw':'tr'}">Requires ${x.r*5} points in ${tc.k} Talents</div>`);
+ if(x.pre>=0){const p=T[x.pre];L.push(`<div class="${preOk(x)?'tw':'tr'}">Requires ${p.m} point${p.m>1?'s':''} in ${esc(p.n)}</div>`)}
+ L.push(`<div class="td">${esc(x.e).replace(/\n/g,'<br>')}${x.m>1&&!x.v&&!x.e.includes('(rank')?' <span class="tg">(at max rank)</span>':''}</div>`);
+ if(x.v)Object.keys(SP).filter(k=>x.v[k]).forEach(k=>L.push(`<div class="tgr">${SP[k]}: ${esc(x.v[k])}</div>`));
+ if(mode==='R')L.push(cut[x.i]?'<div class="tgr">Click to restore</div>':'<div class="tr">Click to cut</div>');
+ else if(cut[x.i])L.push('<div class="tr">Cut in rework</div>');
+ else if(canAdd(x))L.push('<div class="tgr">Click to learn</div>');
+ else if(r&&canSub(x))L.push('<div class="tgr">Right-click to unlearn</div>');
+ if(x.rw)L.push(`<div class="trw">Rework: ${esc(x.rw)}</div>`);
+ return L.join('')}
+function det(){const el=$('det');if(sel<0)return;const x=T[sel];
+ el.innerHTML=`<div class="wt">${tipHTML(x)}</div><div class="ctl"><button id="dm" aria-label="Remove point" ${canSub(x)?'':'disabled'}>−</button><button id="dp" aria-label="Add point" ${canAdd(x)?'':'disabled'}>+</button></div>`}
+function showTip(){const w=$('tip'),b=document.querySelector(`.t[data-i="${hov}"] .ic`);if(!b){w.style.display='none';return}
+ w.innerHTML=tipHTML(T[hov]);w.style.display='block';const r=b.getBoundingClientRect();let x=r.right+12,y=r.top;
+ if(x+w.offsetWidth>innerWidth-8)x=r.left-12-w.offsetWidth;if(y+w.offsetHeight>innerHeight-8)y=innerHeight-8-w.offsetHeight;
+ w.style.left=Math.max(8,x)+'px';w.style.top=Math.max(8,y)+'px'}
 function add(i){const x=T[i];if(canAdd(x)){rk[i]++;render()}}
 function sub(i){const x=T[i];if(canSub(x)){rk[i]--;render()}}
 function tog(i){cut[i]=!cut[i];if(cut[i])rk[i]=0;clean();render()}
-function setSpecUI(){$('sC').setAttribute('aria-pressed',spec==='C');$('sL').setAttribute('aria-pressed',spec==='L')}
+function setSpecUI(){}
 function setSpec(v){spec=v;setSpecUI();clean();render()}
 function setMode(m){mode=m;document.body.classList.toggle('rw',m==='R');$('mB').setAttribute('aria-pressed',m==='B');$('mR').setAttribute('aria-pressed',m==='R');render()}
 
@@ -238,11 +253,10 @@ tr.addEventListener('click',e=>{const rt=e.target.closest('[data-rt]');if(rt){T.
  const b=e.target.closest('.t');if(!b)return;const i=+b.dataset.i;sel=i;
  if(mode==='R')tog(i);else if(e.shiftKey)sub(i);else{add(i);render()}});
 tr.addEventListener('contextmenu',e=>{const b=e.target.closest('.t');if(!b)return;e.preventDefault();sel=+b.dataset.i;sub(sel);render()});
-tr.addEventListener('pointerover',e=>{const b=e.target.closest('.t');if(!b||e.pointerType==='touch')return;const i=+b.dataset.i;if(i!==sel){sel=i;render()}});
+tr.addEventListener('pointerover',e=>{const b=e.target.closest('.t');if(!b||e.pointerType==='touch')return;const i=+b.dataset.i;if(i!==hov){hov=i;sel=i;render()}});
+tr.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const b=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.t');if(!b){hov=-1;$('tip').style.display='none'}});
+addEventListener('scroll',()=>{if(hov>=0)showTip()},{passive:true});
 $('det').addEventListener('click',e=>{if(sel<0)return;if(e.target.id==='dm')sub(sel);if(e.target.id==='dp')add(sel);if(e.target.id==='dx')tog(sel)});
-$('cuts').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(b){sel=+b.dataset.rs;tog(sel)}});
-$('sC').onclick=()=>setSpec('C');$('sL').onclick=()=>setSpec('L');
-$('mB').onclick=()=>setMode('B');$('mR').onclick=()=>setMode('R');
 $('bReset').onclick=()=>{rk.fill(0);render()};
 const dlg=$('dlg');
 function open(title,p,val,loadable){$('dT').textContent=title;$('dP').textContent=p;$('dX').value=val;$('dOk').hidden=!loadable;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}$('dX').focus();$('dX').select()}
