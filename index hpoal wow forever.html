@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WoW Forever Paladin talent calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6d3,#14110d);--pan:light-dark(#e3d6bb,#1f1a14);--ln:light-dark(#c4b08a,#3a3025);--ink:light-dark(#231a10,#efe4cf);--mut:light-dark(#6b5a42,#a8987d);--gold:light-dark(#9a6b08,#e6b84a);--holy:light-dark(#9a6b08,#e2b33c);--prot:light-dark(#2d5f97,#78aee6);--ret:light-dark(#a8281c,#e2584a);--node:light-dark(#f7f0e2,#2a231b);--cut:light-dark(#a8281c,#ff6b5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:0 16px 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px 0 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4.5vw,44px);color:var(--gold)}
+header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--pan);border:1px solid var(--ln);border-radius:10px;position:sticky;top:0;z-index:5}
+.stat{display:flex;flex-direction:column;padding:0 10px;border-right:1px solid var(--ln)}
+.stat span{font-size:13px;color:var(--mut)}.stat b{font-size:20px;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin-left:auto}
+.seg button{border:0;background:none;padding:0 14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--bg);font-weight:700}
+.btn{border:1px solid var(--ln);background:var(--node);border-radius:8px;padding:0 14px;min-height:44px}
+body.rw .bar{border-color:var(--cut)}
+</style>
+<main>
+<header>
+<div>
+<h1>Paladin talent calculator</h1>
+<p>WoW Forever trees with your rework applied (gold dot = reworked talent). Pick <b>Crusader</b> or <b>Cleric</b> like the free trainer toggle; some talents change with it, and talents tied to the other specialization lock and refund. Spend up to 51 points. Switch to <b>Rework</b> to cut talents.</p>
+</div>
+</header>
+<div class="bar">
+<div class="stat"><span>Build</span><b id="sBuild">0/0/0</b></div>
+<div class="stat"><span>Points left</span><b id="sLeft">51</b></div>
+<div class="stat"><span>Level</span><b id="sLvl">—</b></div>
+<div class="stat" style="border:0"><span>Cut</span><b id="sCut">0</b></div>
+<div class="seg" role="group" aria-label="Trainer specialization" title="Free toggle at the Paladin trainer"><button id="sC" aria-pressed="true">Crusader</button><button id="sL" aria-pressed="false">Cleric</button></div>
+<div class="seg" role="group" aria-label="Mode" style="margin-left:0"><button id="mB" aria-pressed="true">Build</button><button id="mR" aria-pressed="false">Rework</button></div>
+<button class="btn" id="bReset">Reset points</button>
+<button class="btn" id="bCopy">Copy code</button>
+<button class="btn" id="bLoad">Load code</button>
+</div>
+
+<style>
+.trees{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.tree{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:14px 12px 16px;border-top:4px solid var(--tc)}
+.th{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.th h2{font-size:24px;color:var(--tc)}.th small{font-size:14px;color:var(--mut)}
+.th button{border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;min-height:32px}
+.grid{--w:64px;--h:96px;display:grid;grid-template-columns:repeat(4,var(--w));grid-auto-rows:var(--h);column-gap:10px;justify-content:center;position:relative}
+.ar{position:relative;z-index:0;pointer-events:none}
+.ar::before{content:"";position:absolute;background:var(--ln);border-radius:2px}
+.ar.v::before{left:calc(50% - 2px);width:4px;top:26px;bottom:calc(var(--h) - 26px)}
+.ar.h::before{top:24px;height:4px;left:32px;right:32px}
+.ar.on::before{background:var(--tc)}
+.t{z-index:1;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.ic{width:52px;height:52px;border-radius:9px;background:var(--node);border:2px solid var(--ln);display:grid;place-items:center;font:700 17px Cinzel,serif;color:var(--mut);position:relative;transition:transform .1s}
+.t.gold .ic{border-radius:50%}
+.t.cap .ic{border-width:3px;border-style:double}
+.t.ok .ic{border-color:var(--tc);color:var(--ink)}
+.t.part .ic{border-color:var(--tc);color:var(--tc);box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 30%,transparent)}
+.t.max .ic{background:var(--tc);border-color:var(--tc);color:var(--bg)}
+.t.lock{opacity:.45}
+.t:hover .ic{transform:translateY(-2px)}
+.rk{position:absolute;right:-8px;bottom:-8px;font:700 13px "Alegreya Sans";background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:0 4px;color:var(--ink)}
+.t.max .rk{border-color:var(--tc)}
+.nm{font-size:13px;line-height:1.15;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t.ok .nm,.t.part .nm,.t.max .nm{color:var(--ink)}
+.t.cut{opacity:1}.t.cut .ic{border-color:var(--cut);border-style:dashed;color:var(--cut);background:none}
+.t.cut .ic::after{content:"";position:absolute;inset:50% -4px auto;height:3px;background:var(--cut);transform:rotate(-35deg)}
+.t.cut .nm{text-decoration:line-through;color:var(--cut)}
+.t.sel .ic{outline:3px solid var(--gold);outline-offset:3px}
+</style>
+<section class="trees" id="trees"></section>
+
+<style>
+.det{position:sticky;bottom:0;z-index:5;margin-top:16px;background:var(--pan);border:1px solid var(--ln);border-left:4px solid var(--tc,var(--gold));border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;box-shadow:0 -6px 20px rgb(0 0 0/.25)}
+.det h3{margin:0;font:700 19px Cinzel,serif;color:var(--tc,var(--gold))}
+.det p{margin:2px 0 0}.det .meta{font-size:14px;color:var(--mut)}
+.t.rwk .ic::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.det .rwt{color:var(--gold)}
+.det .tag{display:inline-block;font-size:13px;border:1px solid currentColor;border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.ctl{display:flex;gap:6px}
+.ctl button{min-width:44px;min-height:44px;border:1px solid var(--ln);background:var(--node);border-radius:8px;font-weight:700}
+.ctl button:disabled{opacity:.35;cursor:default}
+.ctl .cutb{padding:0 12px;color:var(--cut);border-color:var(--cut)}
+@media(max-width:600px){.det{grid-template-columns:1fr}}
+</style>
+<section class="det" id="det" aria-live="polite"><div><h3>Hover or tap a talent</h3><p class="meta">Click to add a point, right-click or Shift-click to remove one. In Rework mode, click a talent to cut it or bring it back.</p></div></section>
+
+<style>
+.cuts{margin-top:16px;background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.cuts h2{font-size:22px;color:var(--cut);margin-bottom:8px}
+.cuts ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.cuts li button{border:1px dashed var(--cut);background:none;border-radius:8px;padding:6px 10px;min-height:44px;color:var(--ink)}
+.cuts li small{color:var(--mut)}
+.cuts .sum{margin:10px 0 0;color:var(--mut)}
+.scroll{overflow-x:auto}
+dialog{background:var(--pan);color:var(--ink);border:1px solid var(--ln);border-radius:12px;max-width:min(560px,92vw);width:100%}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog textarea{width:100%;font:14px/1.4 ui-monospace,monospace;background:var(--node);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:8px;min-height:90px}
+dialog .row{display:flex;gap:8px;justify-content:end;margin-top:10px}
+</style>
+<section class="cuts" id="cuts"></section>
+<section class="cuts"><h2 style="color:var(--gold)">Specialization spell changes</h2><p class="sum" style="margin:0 0 10px">Spellbook changes from the trainer toggle. Damage, healing and threat stay the same in both. Only range and delivery change.</p><div class="scroll"><table id="spt"></table></div></section>
+<style>#spt{width:100%;border-collapse:collapse}#spt th,#spt td{text-align:left;padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}#spt th{font-size:14px;color:var(--mut)}#spt td.on{color:var(--ink);font-weight:500}#spt td.off{color:var(--mut)}</style>
+<dialog id="dlg"><h2 id="dT" style="font-size:20px;margin-bottom:8px"></h2><p id="dP" style="margin:0 0 8px;color:var(--mut)"></p><textarea id="dX" spellcheck="false"></textarea><div class="row"><button class="btn" id="dC">Close</button><button class="btn" id="dOk">Load</button></div></dialog>
+</main>
+
+<script>
+{
+const TREES=[{k:'Holy',c:'var(--holy)'},{k:'Protection',c:'var(--prot)'},{k:'Retribution',c:'var(--ret)'}];
+// [tree, name, ranks, row(0-6), col(0-3), effect at max rank, prereq, flag, spec (C/L), rework note, spec variants]
+const D=[
+[0,'Spiritual Vigor',5,0,1,"70% chance that Flash of Light, Holy Light and Light's Vigil don't lose cast time when you take damage.",null,'','','Renamed from Spiritual Focus. Gains a bonus that changes with your trainer specialization.',{C:'Seal of Light and its Judgement heal up to 4 of your most injured party members within 10 yards. Seal of Wisdom restores mana to up to 4 of your party members within 10 yards with the lowest mana.',L:'Atonement of Light heals up to 4 of your most injured party members within 10 yards of you. Atonement of Wisdom restores mana to up to 4 of your party members within 10 yards of you with the lowest mana. Your Holy damage spells against an atoned target trigger the same effect.'}],
+[0,'Divine Strength',5,0,2,'Increases Strength by 10%.'],
+[0,'Healing Light',2,1,0,'Increases healing done by Holy Light, Flash of Light and Holy Shock by 6% (rank 1) / 12% (rank 2).',null,'','','Now 2 points (was 3) for the same 12%.'],
+[0,'Reverence',2,1,1,'30% of your mana regeneration continues while casting.'],
+[0,'Improved Seals',5,1,2,'Increases damage done by your Seals and Judgements by 15%.'],
+[0,'Purifying Power',2,1,3,'Reduces the mana cost of Cleanse and Purify by 20% and the cooldown of Exorcism and Holy Wrath by 33%.'],
+[0,'Divine Favor',1,2,0,'Your next Flash of Light, Holy Light or Holy Shock has a 100% chance to critically hit.',null,'gold'],
+[0,'Illumination',5,2,1,"After a critical heal, 100% chance to gain mana equal to 50% of the spell's base cost.",'Reverence'],
+[0,'Holy Conduit',2,2,2,'Reduces the mana cost of Consecration, Holy Wrath, Exorcism and Hammer of Wrath by 40%.'],
+[0,'Infusion of Light',2,3,1,'Your critical hits from Holy Shock, Flash of Light and Holy Strike reduce the cast time of your Holy Light by 1 sec for 8 sec.',null,'','','Added Holy Strike crits as a trigger. Changed from one Holy Light within 15 sec to an 8 sec buff on every Holy Light. Works for both Crusader (melee) and Cleric (ranged) Holy Strike.'],
+[0,'Oath of Light',1,3,2,'Swear an Oath on one ally for 5 min, increasing your healing on them. Only one Oath at a time.',null,'gold'],
+[0,'Holy Ground',1,4,0,'The Light lingers within your Consecration, restoring 30 health to each party member standing on the hallowed ground every 2 sec for its duration.',null,'','','Renamed from Consecrated Ground. Adds a party heal-over-time inside Consecration (the Holy Paladin answer to Renew and Rejuvenation). Now 1 point; the damage bonus is Crusader-only.',{C:'Consecration deals 10% more Holy damage to the first 4 enemies that enter it.'}],
+[0,'Holy Shock',1,4,1,'Blasts an enemy for 134 Holy damage or heals an ally for 114.',null,'gold'],
+[0,'Boundless Light',2,4,2,'Increases Holy Shock critical chance on allies not under your Oath of Light by 30%. Also reduces the mana cost of Consecration by a further 25% (rank 1) / 50% (rank 2).','Holy Shock','','','Added Consecration mana cost reduction. Stacks with Holy Conduit: about 8% of max mana down to about 4% at max rank of both.'],
+[0,'Holy Power',5,5,2,'Increases the critical healing bonus of your Holy spells by 50%.'],
+[0,"Light's Vigil",1,6,1,'Marks an ally for 30 sec. Your next Holy Shock on them has no cooldown and heals them and their party for 324.','Holy Shock','cap'],
+[1,'Divine Intellect',5,0,1,'Increases Intellect by 10%.'],
+[1,'Redoubt',5,0,2,'Melee hits against you have a 10% chance to increase block chance by 30% for 10 sec or 5 blocks.'],
+[1,'Precision',3,1,0,'Increases your chance to hit by 3%.'],
+[1,"Guardian's Favor",2,1,1,'Reduces the cooldown of Blessing of Protection by 2 min and increases the duration of Blessing of Freedom by 6 sec.'],
+[1,'Sacred Duty',2,1,3,"Reduces the cooldown of Divine Shield, Divine Protection and Templar's Bulwark by 60 sec and Forbearance by 10 sec."],
+[1,"Templar's Bulwark",1,2,0,'Absorb shield equal to 100% of max health for 8 sec. Applies Forbearance for 1 min.',null,'gold'],
+[1,'Improved Hammer of Justice',3,2,1,'Reduces the cooldown of Hammer of Justice by 15 sec.'],
+[1,'Shield Specialization',2,2,2,'Increases shield absorb by 30%. Blocks have a 100% chance to restore 4% of max mana.','Redoubt'],
+[1,'Toughness',3,2,3,'Increases armor from items by 4% (rank 1) / 8% (rank 2) / 12% (rank 3).',null,'','','Now 3 points (was 5 points for 10%).'],
+[1,'Swift Judgement',1,3,0,"Call down the full power of your Seal upon an enemy without breaking it. The Light answers according to the Seal you bear. 30 sec cooldown, separate from Judgement.\nSeal of Fury: Holy fire sears the target, and your fury compels it and up to 4 enemies within 10 yards of it to face you.\nSeal of Light: The Light surges back through you, mending your wounds for a large amount.\nSeal of Wisdom: Divine insight floods your mind, restoring a large amount of mana.\nSeal of Righteousness: Righteous wrath erupts upon the target for heavy Holy damage.\nSeal of Justice: The hammer of justice falls, stunning the target for 3 sec.\nSeal of the Crusader: Crusader's zeal brands the target for heavy Holy damage, leaving it vulnerable to Holy damage for 10 sec.","Templar's Bulwark",'','','Now a 30 sec cooldown with a unique effect for each Seal.'],
+[1,'Improved Righteous Fury',3,3,1,'Reduces damage taken by 9% while Righteous Fury is active.'],
+[1,'Anticipation',5,3,2,'Increases Defense skill by 20.'],
+[1,'Stoicism',2,4,0,'Reduces the effectiveness of Stun and knockback effects on you by 20% (rank 1) / 40% (rank 2).',null,'','','Was Stun and Charm duration -20%. Now Stun and knockback, 20/40%.'],
+[1,'Holy Shield',1,4,1,'Increases block chance by 30% for 10 sec. Each block deals 75 Holy damage. 4 charges.',null,'gold'],
+[1,'Reckoning',5,4,2,'Chance after a block or non-periodic crit against you to gain an extra attack. Stores up to 4.'],
+[1,'Iron Creed',3,5,2,'Increases Holy Strike threat by 30%. With Righteous Fury, Holy Strike also reduces damage taken by 6% for 6 sec.'],
+[1,'Shieldsworn',1,6,1,'Holy Strike cooldown reduced by 4 sec and it becomes a shield hit that triggers Holy Shield and Shield Specialization without spending charges. Lets you block spells for 6 sec.','Holy Shield','cap'],
+[2,'Deflection',5,0,1,'Increases parry chance by 5%.'],
+[2,'Benediction',5,0,2,'Reduces the mana cost of instant spells and abilities by 10%.'],
+[2,'Improved Judgement',2,1,0,'Reduces the cooldown of Judgement by 2 sec.'],
+[2,'Conviction',3,1,1,'Increases critical strike chance with spells and attacks by 6%.'],
+[2,'Sanctified Judgement',3,1,2,"Judgement has a 100% chance to return 60% of the judged Seal's mana cost."],
+[2,'Vindication',3,2,0,"Melee hits can reduce the target's Attack Power by 6 for 30 sec."],
+[2,'Seal of Command',1,2,1,'Seal adds Holy damage equal to 70% of weapon damage for 30 sec. Judging it deals 48.5 Holy damage (97 vs stunned or incapacitated targets).',null,'gold'],
+[2,'Unyielding Faith',2,2,2,'Reduces the duration of Fear, Disorient, Stun and Silence effects on you by 10% (rank 1) / 20% (rank 2).',null,'','','Absorbed Divine Precision (removed from Holy). Was Fear and Disorient -30%.'],
+[2,'Pursuit of Justice',2,2,3,'Increases movement and mounted speed by 15%.'],
+[2,'Eye for an Eye',2,3,0,'Critical hits against you reflect 10% of the damage taken, up to 50% of your health.'],
+[2,'Sacred Arbiter',1,3,2,'Increases Holy Strike damage by 20% and refreshes Judgement effects on the target.',null,'gold'],
+[2,'Two-Handed Weapon Specialization',3,3,3,'Increases Physical and Holy damage by 6% and reduces threat by 20% while wielding a two-handed weapon.'],
+[2,'Turn Evil',2,4,0,'Reduces Turn Undead cast time by 1 sec and cooldown by 10 sec. It also affects Demons.'],
+[2,'Vengeance',3,4,1,'Non-periodic crits increase Physical and Holy damage by 3% for 30 sec. Stacks 5 times.','Seal of Command'],
+[2,'Repentance',1,4,2,'Incapacitates a Humanoid for up to 6 sec. Damage breaks it.',null,'gold'],
+[2,'Champion of the Light',5,5,1,'Increases spell damage by up to 60% of your Intellect and reduces Hammer of Wrath cast time by 1 sec.'],
+[2,'Unsealed Wrath',1,6,2,'Melee attacks bank copies of your active Seal, up to 3 stacks for 15 sec, which trigger when a different Seal hits.','Repentance','cap'],
+[0,'Amplify Seals',2,3,0,'Increases the effectiveness of your Seals by 5% (rank 1) / 10% (rank 2).',null,'','','New talent in the old Divine Precision slot.',{C:'Also increases the effectiveness of your Judgements by 5% (rank 1) / 10% (rank 2).'}]
+];
+const T=D.map((d,i)=>({i,tr:d[0],n:d[1],m:d[2],r:d[3],c:d[4],e:d[5],pre:d[6]?D.findIndex(x=>x[1]===d[6]):-1,f:d[7]||'',sp:d[8]||'',rw:d[9]||'',v:d[10]||null}));
+const SP={C:'Crusader',L:'Cleric'};
+const SPL=[['Judgement / Atonement','Judgement: melee range. Releases your active Seal and applies its debuff to the target (unchanged from the game).','Judgement becomes Atonement: 30 yards. Releases your active Seal and applies the same Seal debuff, with the same effect as a Crusader\'s Judgement, at range.'],['Seals','Your melee hits trigger your active Seal. Procs scale with weapon speed: slower weapons give bigger, less frequent procs, so Crusaders favor slow weapons.','No melee needed. While your Atonement is on the target and you are within 30 yards, your active Seal triggers every 1.8 sec as if you hit with a 1.8-speed weapon. Seal of Wisdom returns the same mana as a Crusader swinging a 1.8-speed weapon.'],['Holy Strike','Melee attack (unchanged from the game).','Ranged attack, 30 yards. Same damage, threat and cooldown as the melee version.']];let spec='C';
+const N=T.length;let rk=new Array(N).fill(0),cut=new Array(N).fill(false),mode='B',sel=-1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>n.split(/[\s-]+/).filter(w=>!/^(of|the)$/i.test(w)).map(w=>w[0]).join('').slice(0,3);
+const total=()=>rk.reduce((a,b)=>a+b,0);
+const tp=t=>T.reduce((a,x)=>a+(x.tr===t?rk[x.i]:0),0);
+const below=(t,r)=>T.reduce((a,x)=>a+(x.tr===t&&x.r<r?rk[x.i]:0),0);
+const preOk=x=>x.pre<0||(rk[x.pre]===T[x.pre].m&&!cut[x.pre]);
+const req=x=>!cut[x.i]&&preOk(x)&&(!x.sp||x.sp===spec)&&below(x.tr,x.r)>=x.r*5;
+const valid=()=>T.every(x=>!rk[x.i]||req(x));
+const canAdd=x=>mode==='B'&&rk[x.i]<x.m&&total()<51&&req(x);
+const canSub=x=>{if(!rk[x.i])return false;rk[x.i]--;const ok=valid();rk[x.i]++;return ok};
+function clean(){let ch=true;while(ch){ch=false;for(const x of [...T].sort((a,b)=>a.r-b.r))if(rk[x.i]&&!req(x)){rk[x.i]=0;ch=true}}}
+function save(){try{localStorage.setItem('palcalc',code())}catch(e){}}
+function code(){return rk.join('')+'.'+cut.map(b=>b?1:0).join('')+'.'+spec}
+function load(s){let [a,b,c]=String(s).trim().split('.');if(a&&a.length===51&&c===undefined){a=a.slice(0,9)+a.slice(10)+'0';if(b&&b.length===51)b=b.slice(0,9)+b.slice(10)+'0'}else if(a&&a.length===50){a+='0';if(b&&b.length===50)b+='0'}spec=c==='L'?'L':'C';setSpecUI();if(!a||a.length!==N||!/^\d+$/.test(a))return false;rk=[...a].map((v,i)=>Math.min(+v,T[i].m));cut=b&&b.length===N?[...b].map(v=>v==='1'):new Array(N).fill(false);clean();if(total()>51)rk.fill(0);return true}
+
+function build(){
+ $('trees').innerHTML=TREES.map((tr,ti)=>{
+  const ts=T.filter(x=>x.tr===ti);
+  const ars=ts.filter(x=>x.pre>=0).map(x=>{const p=T[x.pre];return p.r===x.r?`<div class="ar h" data-a="${x.i}" style="grid-row:${x.r+1};grid-column:${Math.min(p.c,x.c)+1}/${Math.max(p.c,x.c)+2}"></div>`:`<div class="ar v" data-a="${x.i}" style="grid-row:${p.r+1}/${x.r+2};grid-column:${x.c+1}"></div>`}).join('');
+  const nodes=ts.map(x=>`<button class="t ${x.f} ${x.rw?'rwk':''}" data-i="${x.i}" style="grid-row:${x.r+1};grid-column:${x.c+1}" aria-label="${esc(x.n)}"><span class="ic">${esc(ini(x.n))}<span class="rk"></span></span><span class="nm">${esc(x.n)}</span></button>`).join('');
+  return `<div class="tree" style="--tc:${tr.c}"><div class="th"><h2>${tr.k}</h2><small id="tp${ti}"></small><button data-rt="${ti}">Reset</button></div><div class="grid">${ars}${nodes}</div></div>`}).join('');
+}
+function render(){
+ document.querySelectorAll('.t').forEach(el=>{const x=T[+el.dataset.i],r=rk[x.i];
+  el.classList.toggle('cut',cut[x.i]);
+  el.classList.toggle('max',!cut[x.i]&&r===x.m);el.classList.toggle('part',!cut[x.i]&&r>0&&r<x.m);
+  const avail=req(x);
+  el.classList.toggle('ok',avail&&r===0&&total()<51);el.classList.toggle('lock',!cut[x.i]&&!r&&!(avail&&total()<51));
+  el.classList.toggle('sel',x.i===sel);el.querySelector('.rk').textContent=`${r}/${x.m}`});
+ document.querySelectorAll('.ar').forEach(a=>{const x=T[+a.dataset.a];a.classList.toggle('on',preOk(x)&&!cut[x.i])});
+ TREES.forEach((t,ti)=>{const avail=T.filter(x=>x.tr===ti&&!cut[x.i]).reduce((a,x)=>a+x.m,0);$('tp'+ti).textContent=`${tp(ti)} pts · ${avail} available`});
+ const tot=total();$('sBuild').textContent=[0,1,2].map(tp).join('/');$('sLeft').textContent=51-tot;$('sLvl').textContent=tot?tot+9:'—';$('sCut').textContent=cut.filter(Boolean).length;
+ const cs=T.filter(x=>cut[x.i]);
+ $('cuts').innerHTML=`<h2>Cut from the trees</h2>`+(cs.length?`<ul>${cs.map(x=>`<li><button data-rs="${x.i}">${esc(x.n)} <small>${TREES[x.tr].k} · row ${x.r+1} · ${x.m} pt${x.m>1?'s':''} · restore</small></button></li>`).join('')}</ul><p class="sum">${cs.reduce((a,x)=>a+x.m,0)} talent points removed from the pool. Capstones: ${T.filter(x=>x.f==='cap').map(x=>esc(x.n)+(cut[x.i]?' (cut)':'')).join(', ')}.</p>`:`<p class="sum" style="margin:0">Nothing cut yet. Switch to Rework and click a talent to cut it. The three capstones (double-ringed, row 7) are Light's Vigil, Shieldsworn and Unsealed Wrath.</p>`);
+ $('spt').innerHTML=`<thead><tr><th>Spell</th><th>Crusader${spec==='C'?' (active)':''}</th><th>Cleric${spec==='L'?' (active)':''}</th></tr></thead><tbody>${SPL.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="${spec==='C'?'on':'off'}">${esc(r[1])}</td><td class="${spec==='L'?'on':'off'}">${esc(r[2])}</td></tr>`).join('')}</tbody>`;
+ det();save();
+}
+function det(){
+ const el=$('det');if(sel<0)return;const x=T[sel],tc=TREES[x.tr];el.style.setProperty('--tc',tc.c);
+ const rq=[x.sp?`Requires ${SP[x.sp]} Specialization`:'',x.r?`Requires ${x.r*5} points in ${tc.k}`:'',x.pre>=0?`Requires ${T[x.pre].n} (${T[x.pre].m}/${T[x.pre].m})`:''].filter(Boolean).join(' · ');
+ const tag=(x.f==='cap'?'<span class="tag">Capstone</span>':x.f==='gold'?'<span class="tag">Milestone</span>':'')+(x.rw?'<span class="tag rwt">Reworked</span>':'');
+ el.innerHTML=`<div><h3>${esc(x.n)}${tag}</h3><p class="meta">${tc.k} · row ${x.r+1} · rank ${rk[x.i]}/${x.m}${rq?' · '+esc(rq):''}${cut[x.i]?' · <b style="color:var(--cut)">Cut in rework</b>':''}</p><p${x.v?' class="meta"':''}>${x.m>1&&!x.v&&!x.e.includes('(rank')&&!x.e.startsWith('Effect depends')?'<span class="meta">At max rank: </span>':''}${esc(x.e).replace(/\n/g,'<br>')}</p>${x.v?Object.keys(SP).filter(k=>x.v[k]).map(k=>`<p class="${k===spec?'':'meta'}"><b>Requires ${SP[k]} Specialization${k===spec?' (active)':''}:</b> ${esc(x.v[k])}</p>`).join(''):''}${x.rw?`<p class="meta">Rework: ${esc(x.rw)}</p>`:''}</div><div class="ctl"><button id="dm" aria-label="Remove point" ${canSub(x)?'':'disabled'}>−</button><button id="dp" aria-label="Add point" ${canAdd({...x})&&mode==='B'?'':'disabled'}>+</button><button class="cutb" id="dx">${cut[x.i]?'Restore':'Cut'}</button></div>`;
+}
+function add(i){const x=T[i];if(canAdd(x)){rk[i]++;render()}}
+function sub(i){const x=T[i];if(canSub(x)){rk[i]--;render()}}
+function tog(i){cut[i]=!cut[i];if(cut[i])rk[i]=0;clean();render()}
+function setSpecUI(){$('sC').setAttribute('aria-pressed',spec==='C');$('sL').setAttribute('aria-pressed',spec==='L')}
+function setSpec(v){spec=v;setSpecUI();clean();render()}
+function setMode(m){mode=m;document.body.classList.toggle('rw',m==='R');$('mB').setAttribute('aria-pressed',m==='B');$('mR').setAttribute('aria-pressed',m==='R');render()}
+
+build();
+try{const s=localStorage.getItem('palcalc');if(s)load(s)}catch(e){}
+render();
+
+const tr=$('trees');
+tr.addEventListener('click',e=>{const rt=e.target.closest('[data-rt]');if(rt){T.forEach(x=>{if(x.tr===+rt.dataset.rt)rk[x.i]=0});render();return}
+ const b=e.target.closest('.t');if(!b)return;const i=+b.dataset.i;sel=i;
+ if(mode==='R')tog(i);else if(e.shiftKey)sub(i);else{add(i);render()}});
+tr.addEventListener('contextmenu',e=>{const b=e.target.closest('.t');if(!b)return;e.preventDefault();sel=+b.dataset.i;sub(sel);render()});
+tr.addEventListener('pointerover',e=>{const b=e.target.closest('.t');if(!b||e.pointerType==='touch')return;const i=+b.dataset.i;if(i!==sel){sel=i;render()}});
+$('det').addEventListener('click',e=>{if(sel<0)return;if(e.target.id==='dm')sub(sel);if(e.target.id==='dp')add(sel);if(e.target.id==='dx')tog(sel)});
+$('cuts').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(b){sel=+b.dataset.rs;tog(sel)}});
+$('sC').onclick=()=>setSpec('C');$('sL').onclick=()=>setSpec('L');
+$('mB').onclick=()=>setMode('B');$('mR').onclick=()=>setMode('R');
+$('bReset').onclick=()=>{rk.fill(0);render()};
+const dlg=$('dlg');
+function open(title,p,val,loadable){$('dT').textContent=title;$('dP').textContent=p;$('dX').value=val;$('dOk').hidden=!loadable;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}$('dX').focus();$('dX').select()}
+$('bCopy').onclick=async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('bCopy').textContent='Copied';setTimeout(()=>$('bCopy').textContent='Copy code',1500)}catch(e){open('Build code','Copy this code. It holds your points and your cuts.',c,false)}};
+$('bLoad').onclick=()=>open('Load code','Paste a build code.','',true);
+$('dC').onclick=()=>dlg.close();
+$('dOk').onclick=()=>{if(load($('dX').value)){dlg.close();render()}else $('dP').textContent='That code is not valid.'};
+}
+</script>
+</body>
+</html>
